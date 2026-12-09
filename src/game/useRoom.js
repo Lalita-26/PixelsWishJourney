@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {CHAPTERS} from './chapters.js';
 import {drawRoom} from './art.js';
+import {loadCharacterArt} from './characterArt.js';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const canStand=(chapter,x,y,r=8)=>x>=39&&x<=601&&y>=91&&y<=439&&!CHAPTERS[chapter].colliders.some(([bx,by,w,h])=>{
   const dx=x-Math.max(bx,Math.min(x,bx+w)), dy=y-Math.max(by,Math.min(y,by+h));
@@ -18,7 +19,7 @@ export function useRoom({rootRef,story,active,blocked,onInteract,onClose}) {
   useEffect(()=>{
     const ctx=canvasRef.current?.getContext('2d');
     if(!ctx)return;
-    gameRef.current={chapter:story.chapter,elapsed:0,player:actor(320,400),cat:actor(355,400),nearby:null,stars:story.stars};
+    gameRef.current={chapter:story.chapter,elapsed:0,player:actor(320,400),cat:actor(355,400),nearby:null,stars:story.stars,characterArt:loadCharacterArt()};
     keys.current={};touch.current={};
     setNearby(null);
     let frame,last=performance.now(),lastId=null;

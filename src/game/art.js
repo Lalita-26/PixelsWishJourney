@@ -1,28 +1,12 @@
+import { NPCS } from './npcs.js';
+import { drawHDActor, drawHDCalico } from './characterArt.js';
+import { drawDetailedRoom, drawDetailedTreasure } from './roomArt.js';
 export const GAME_WIDTH = 640;
 export const GAME_HEIGHT = 480;
 // Render natively at 640x480 so small details stay crisp instead of being
 // reduced to a 320x240 canvas and enlarged. Character art keeps its own scale.
 const PIXEL_ART_SCALE = 1;
 const SPRITE_PIXEL_SIZE = 1.75;
-
-const COLORS = {
-  wall: "#244d49",
-  wallDark: "#183d3b",
-  wallLight: "#3d7163",
-  floor: "#bd8c65",
-  floorLight: "#d6aa7c",
-  floorDark: "#a87356",
-  cream: "#f8eedc",
-  green: "#4d8b68",
-  greenLight: "#91bd83",
-  greenDark: "#285b49",
-  red: "#bd5558",
-  redLight: "#e17b71",
-  gold: "#edc66d",
-  black: "#101820",
-  blackMid: "#202a35",
-  blackLight: "#394553",
-};
 
 // Snap primitives to the native 640x480 pixel grid. This keeps edges crisp
 // while allowing finer trim, fabric, wood, and facial details throughout the room.
@@ -38,375 +22,11 @@ const rect = (ctx, x, y, width, height, color) => {
   );
 };
 
-const outline = (ctx, x, y, width, height, color, lineWidth = 2) => {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(1, snapPixel(lineWidth));
-  ctx.strokeRect(snapPixel(x), snapPixel(y), snapPixel(width), snapPixel(height));
-};
-
-
-
-function drawFloor(ctx) {
-  rect(ctx, 0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.wallDark);
-  rect(ctx, 26, 34, 588, 424, "#775544");
-  rect(ctx, 34, 42, 572, 406, COLORS.floor);
-
-  // Wooden floor boards
-  for (let row = 0; row < 12; row++) {
-    const y = 48 + row * 33;
-    rect(ctx, 34, y, 572, 2, "#a97556");
-
-    const offset = row % 2 === 0 ? 0 : 38;
-    for (let x = 38 + offset; x < 606; x += 76) {
-      rect(ctx, x, y + 2, 2, 31, "#aa795b");
-    }
-  }
-
-  // Soft floor highlights
-  rect(ctx, 44, 55, 90, 2, "#dfb88c");
-  rect(ctx, 440, 414, 120, 2, "#d4a77e");
-
-  // Top and side walls
-  rect(ctx, 0, 0, GAME_WIDTH, 43, COLORS.wall);
-  rect(ctx, 0, 43, GAME_WIDTH, 10, COLORS.wallDark);
-  rect(ctx, 0, 0, 24, GAME_HEIGHT, COLORS.wallDark);
-  rect(ctx, 616, 0, 24, GAME_HEIGHT, COLORS.wallDark);
-
-  // Wall panel lines
-  for (let x = 28; x < 620; x += 48) {
-    rect(ctx, x, 8, 2, 29, "#315f55");
-  }
-  rect(ctx, 24, 39, 592, 4, "#6d8a67");
-
-  // Bottom wall with doorway opening
-  rect(ctx, 0, 458, 276, 22, COLORS.wallDark);
-  rect(ctx, 364, 458, 276, 22, COLORS.wallDark);
-  rect(ctx, 276, 458, 88, 5, "#a57958");
-  rect(ctx, 282, 463, 76, 17, "#315c50");
-  rect(ctx, 276, 455, 6, 24, "#d7b47c");
-  rect(ctx, 358, 455, 6, 24, "#d7b47c");
-}
-
-function drawWindow(ctx, elapsed) {
-  // Window frame
-  rect(ctx, 65, 57, 98, 78, "#173e43");
-  rect(ctx, 71, 63, 86, 66, "#8fc7c5");
-  rect(ctx, 76, 68, 76, 56, "#b8e0d9");
-
-  // Night sky through the glass
-  rect(ctx, 77, 69, 74, 54, "#547f8a");
-  rect(ctx, 82, 74, 64, 44, "#6f9ba0");
-
-  // Snow outside
-  for (let i = 0; i < 9; i++) {
-    const sx = 80 + ((i * 19 + Math.floor(elapsed * 9)) % 67);
-    const sy = 73 + ((i * 17 + Math.floor(elapsed * 13)) % 45);
-    rect(ctx, sx, sy, 2, 2, "#f5fff0");
-  }
-
-  // Distant rooftops
-  rect(ctx, 79, 109, 20, 9, "#365c62");
-  rect(ctx, 96, 103, 23, 15, "#365c62");
-  rect(ctx, 124, 111, 22, 7, "#365c62");
-  rect(ctx, 91, 99, 9, 4, "#e7f1e8");
-  rect(ctx, 117, 101, 8, 4, "#e7f1e8");
-
-  // Window panes and sill
-  rect(ctx, 112, 66, 4, 62, "#f0e2c9");
-  rect(ctx, 75, 94, 78, 4, "#f0e2c9");
-  rect(ctx, 61, 130, 106, 8, "#d8b58b");
-  rect(ctx, 65, 138, 98, 3, "#8d644e");
-
-  // Curtains
-  rect(ctx, 55, 55, 12, 79, "#b75459");
-  rect(ctx, 160, 55, 12, 79, "#b75459");
-  rect(ctx, 57, 58, 7, 69, "#d87570");
-  rect(ctx, 162, 58, 7, 69, "#d87570");
-  rect(ctx, 55, 55, 117, 5, "#d8b77b");
-}
-
-function drawFireplace(ctx, elapsed) {
-  // Chimney breast
-  rect(ctx, 256, 50, 128, 101, "#6e5148");
-  rect(ctx, 264, 57, 112, 87, "#8a6251");
-  rect(ctx, 271, 63, 98, 75, "#9c7058");
-
-  // Brick details
-  for (let row = 0; row < 4; row++) {
-    rect(ctx, 267, 69 + row * 16, 105, 2, "#775647");
-    rect(ctx, 293 + (row % 2) * 13, 70 + row * 16, 2, 14, "#775647");
-  }
-
-  // Fireplace opening
-  rect(ctx, 283, 91, 74, 49, "#332d2b");
-  rect(ctx, 289, 98, 62, 37, "#171f20");
-  rect(ctx, 295, 123, 49, 8, "#714b3c");
-  rect(ctx, 299, 119, 38, 4, "#966348");
-
-  // Animated fire
-  const flicker = Math.sin(elapsed * 8) * 2;
-  rect(ctx, 302, 111 - flicker, 28, 17 + flicker, "#d65f45");
-  rect(ctx, 309, 104 + flicker, 14, 19, "#f2a34f");
-  rect(ctx, 313, 108 - flicker, 7, 13, "#ffe49a");
-
-  // Mantel
-  rect(ctx, 248, 83, 144, 10, "#d0a478");
-  rect(ctx, 244, 91, 152, 5, "#735142");
-
-  // Stockings
-  rect(ctx, 273, 98, 10, 18, "#b64f55");
-  rect(ctx, 272, 96, 12, 4, "#f2e7d1");
-  rect(ctx, 275, 114, 8, 7, "#b64f55");
-  rect(ctx, 351, 98, 10, 18, "#477e61");
-  rect(ctx, 350, 96, 12, 4, "#f2e7d1");
-  rect(ctx, 353, 114, 8, 7, "#477e61");
-
-  // Garland
-  rect(ctx, 254, 77, 132, 4, "#376c4e");
-  for (let i = 0; i < 7; i++) {
-    rect(ctx, 260 + i * 19, 79 + (i % 2) * 2, 4, 4, i % 2 ? "#e8c56f" : "#d86c62");
-  }
-}
-
-function drawBookshelf(ctx) {
-  rect(ctx, 449, 72, 143, 76, "#563e36");
-  rect(ctx, 455, 77, 131, 65, "#9b704d");
-  rect(ctx, 459, 83, 123, 25, "#674a3d");
-  rect(ctx, 459, 113, 123, 24, "#674a3d");
-
-  // Books on upper shelf
-  const topBooks = [
-    [465, 86, 10, 20, "#b85a58"],
-    [477, 82, 9, 24, "#e0bd74"],
-    [488, 87, 12, 19, "#547e65"],
-    [503, 84, 8, 22, "#d68a69"],
-    [514, 85, 11, 21, "#e5d8bd"],
-    [528, 82, 9, 24, "#527c83"],
-    [540, 87, 12, 19, "#b85a58"],
-    [555, 83, 10, 23, "#d6b66f"],
-    [568, 86, 9, 20, "#638766"],
-  ];
-  topBooks.forEach(([x, y, w, h, color]) => {
-    rect(ctx, x, y, w, h, color);
-    rect(ctx, x + 2, y + 3, 2, h - 6, "rgba(255,255,255,0.22)");
-  });
-
-  // Lower shelf books and keepsakes
-  rect(ctx, 466, 116, 12, 20, "#547e65");
-  rect(ctx, 480, 119, 9, 17, "#d6b66f");
-  rect(ctx, 492, 115, 12, 21, "#b85a58");
-  rect(ctx, 509, 122, 18, 14, "#e4d7bc");
-  rect(ctx, 533, 118, 10, 18, "#6a8c8c");
-  rect(ctx, 547, 115, 12, 21, "#d68a69");
-  rect(ctx, 565, 121, 14, 15, "#547e65");
-
-  // Shelf edges
-  rect(ctx, 449, 107, 143, 5, "#d1a274");
-  rect(ctx, 449, 139, 143, 7, "#d1a274");
-  rect(ctx, 453, 148, 7, 8, "#553d33");
-  rect(ctx, 581, 148, 7, 8, "#553d33");
-}
-
-function drawChristmasTree(ctx, elapsed) {
-  // Tree shadow and trunk
-  rect(ctx, 69, 226, 78, 17, "rgba(35,57,49,0.22)");
-  rect(ctx, 101, 214, 16, 25, "#80553b");
-
-  // Tree layers
-  rect(ctx, 91, 144, 36, 19, "#28664c");
-  rect(ctx, 82, 160, 54, 24, "#205b45");
-  rect(ctx, 74, 180, 70, 27, "#1d533f");
-  rect(ctx, 68, 201, 82, 25, "#174a3a");
-
-  // Snow on branches
-  rect(ctx, 96, 143, 24, 3, "#e7f0df");
-  rect(ctx, 86, 159, 43, 3, "#e7f0df");
-  rect(ctx, 78, 179, 61, 3, "#e7f0df");
-  rect(ctx, 72, 200, 72, 3, "#e7f0df");
-
-  // Star
-  rect(ctx, 105, 132, 9, 9, "#f4cf76");
-  rect(ctx, 108, 127, 3, 19, "#f4cf76");
-  rect(ctx, 100, 135, 18, 3, "#f4cf76");
-  rect(ctx, 108, 133, 3, 3, "#fff1ba");
-
-  // Ornaments and twinkling lights
-  const bulbs = [
-    [91, 169], [119, 175], [81, 192], [130, 195],
-    [103, 207], [90, 216], [119, 218], [108, 185],
-  ];
-  bulbs.forEach(([x, y], i) => {
-    const sparkle = Math.floor(elapsed * 3 + i) % 3 === 0;
-    rect(ctx, x, y, 5, 5, sparkle ? "#fff1a8" : i % 2 ? "#d86c62" : "#e8c66d");
-    if (sparkle) rect(ctx, x + 1, y - 2, 3, 2, "#fff9d9");
-  });
-
-  // Presents under the tree
-  drawPresent(ctx, 75, 236, "#bd5558", "#f4e4c8");
-  drawPresent(ctx, 119, 239, "#d6b45f", "#fff0c7");
-  drawPresent(ctx, 97, 244, "#628c70", "#f5e9d3");
-}
-
-function drawPresent(ctx, x, y, body, ribbon) {
-  rect(ctx, x, y, 23, 17, body);
-  rect(ctx, x - 2, y - 4, 27, 5, "#e4c58c");
-  rect(ctx, x + 9, y - 4, 4, 21, ribbon);
-  rect(ctx, x + 4, y - 9, 7, 5, ribbon);
-  rect(ctx, x + 13, y - 9, 7, 5, ribbon);
-  rect(ctx, x + 10, y - 9, 4, 5, "#e4c58c");
-  rect(ctx, x + 3, y + 4, 3, 3, "rgba(255,255,255,0.22)");
-}
-
-function drawSofa(ctx) {
-  // Shadow
-  rect(ctx, 40, 351, 165, 12, "rgba(30,45,39,0.22)");
-  // Back
-  rect(ctx, 48, 269, 145, 49, "#6f4845");
-  rect(ctx, 53, 274, 135, 38, "#a94f52");
-  rect(ctx, 60, 279, 121, 27, "#c66662");
-  // Cushions
-  rect(ctx, 59, 310, 57, 35, "#d47a70");
-  rect(ctx, 121, 310, 57, 35, "#c55d5c");
-  rect(ctx, 64, 315, 46, 25, "#df8a7c");
-  rect(ctx, 127, 315, 46, 25, "#d8766d");
-  // Arm rests
-  rect(ctx, 43, 301, 17, 48, "#8c4c49");
-  rect(ctx, 182, 301, 17, 48, "#8c4c49");
-  rect(ctx, 45, 302, 13, 36, "#b95c59");
-  rect(ctx, 184, 302, 13, 36, "#b95c59");
-  // Feet
-  rect(ctx, 55, 347, 8, 10, "#67483a");
-  rect(ctx, 178, 347, 8, 10, "#67483a");
-  // Throw pillow
-  rect(ctx, 76, 316, 27, 22, "#e8d6b7");
-  rect(ctx, 82, 321, 15, 12, "#477e62");
-  rect(ctx, 87, 324, 5, 5, "#b8d49a");
-}
-
-function drawRug(ctx) {
-  rect(ctx, 197, 198, 254, 182, "#7d5148");
-  rect(ctx, 204, 204, 240, 170, "#dfc7a0");
-  rect(ctx, 212, 212, 224, 154, "#b66b5e");
-  rect(ctx, 220, 220, 208, 138, "#d7b58c");
-  outline(ctx, 224, 224, 200, 130, "#f0dfbd", 3);
-
-  // Simple woven pattern
-  for (let x = 236; x < 416; x += 24) {
-    rect(ctx, x, 230, 3, 116, "rgba(122,75,63,0.24)");
-  }
-  for (let y = 238; y < 350; y += 22) {
-    rect(ctx, 231, y, 186, 2, "rgba(122,75,63,0.2)");
-  }
-  // Clover-like rug motif
-  rect(ctx, 314, 276, 10, 10, "#6e9b70");
-  rect(ctx, 305, 285, 10, 10, "#6e9b70");
-  rect(ctx, 323, 285, 10, 10, "#6e9b70");
-  rect(ctx, 314, 294, 10, 10, "#6e9b70");
-  rect(ctx, 318, 303, 3, 12, "#6e9b70");
-}
-
-function drawCoffeeTable(ctx) {
-  rect(ctx, 260, 322, 120, 12, "rgba(45,48,38,0.2)");
-  rect(ctx, 270, 281, 10, 53, "#80543d");
-  rect(ctx, 362, 281, 10, 53, "#80543d");
-  rect(ctx, 263, 263, 116, 17, "#80543d");
-  rect(ctx, 268, 257, 106, 17, "#bc8b60");
-  rect(ctx, 273, 260, 96, 10, "#d5aa7b");
-
-  // Cookie plate
-  rect(ctx, 286, 263, 27, 8, "#e7e0cc");
-  rect(ctx, 290, 259, 9, 7, "#c98d54");
-  rect(ctx, 301, 258, 9, 8, "#d59a5a");
-  rect(ctx, 295, 261, 2, 2, "#6b4936");
-  rect(ctx, 305, 260, 2, 2, "#6b4936");
-
-  // Milk mug
-  rect(ctx, 337, 258, 15, 13, "#f4ead7");
-  rect(ctx, 340, 260, 9, 8, "#fff8eb");
-  outline(ctx, 349, 261, 7, 7, "#e8dfcc", 2);
-  rect(ctx, 341, 257, 7, 2, "#fffdf3");
-}
-
-function drawSideCabinet(ctx) {
-  rect(ctx, 467, 300, 129, 13, "rgba(34,45,40,0.18)");
-  rect(ctx, 474, 250, 118, 60, "#66483b");
-  rect(ctx, 480, 255, 106, 49, "#a77a54");
-  rect(ctx, 483, 259, 45, 40, "#805a43");
-  rect(ctx, 532, 259, 49, 40, "#805a43");
-  rect(ctx, 488, 264, 35, 30, "#b98b61");
-  rect(ctx, 537, 264, 39, 30, "#b98b61");
-  rect(ctx, 500, 277, 5, 5, "#f0d28c");
-  rect(ctx, 554, 277, 5, 5, "#f0d28c");
-  rect(ctx, 470, 246, 126, 8, "#d1a172");
-
-  // Small candle and decoration
-  rect(ctx, 490, 232, 9, 16, "#f0e5ca");
-  rect(ctx, 493, 227, 3, 6, "#f0b768");
-  rect(ctx, 516, 232, 16, 13, "#4d8965");
-  drawClover(ctx, 524, 235, 0.7);
-  rect(ctx, 551, 235, 16, 10, "#c45d5c");
-}
-
-function drawTreasureChest(ctx, elapsed) {
-  const glow = Math.floor(elapsed * 2) % 2 === 0;
-  // Soft green glow behind chest
-  rect(
-    ctx,
-    486,
-    350,
-    104,
-    76,
-    glow ? "rgba(126,190,119,0.13)" : "rgba(126,190,119,0.07)"
-  );
-
-  // Shadow and feet
-  rect(ctx, 490, 411, 91, 10, "rgba(30,45,39,0.22)");
-  rect(ctx, 500, 401, 9, 13, "#4b654c");
-  rect(ctx, 564, 401, 9, 13, "#4b654c");
-
-  // Chest base
-  rect(ctx, 490, 374, 91, 34, "#245e49");
-  rect(ctx, 495, 378, 81, 25, "#367e59");
-  rect(ctx, 499, 382, 73, 17, "#438f61");
-
-  // Lid
-  rect(ctx, 488, 360, 95, 17, "#1f563f");
-  rect(ctx, 493, 355, 85, 12, "#3f8b59");
-  rect(ctx, 498, 358, 75, 7, "#64a66c");
-  rect(ctx, 491, 372, 91, 5, "#d6b866");
-
-  // Gold corners and lock
-  rect(ctx, 494, 373, 5, 30, "#d5b45f");
-  rect(ctx, 573, 373, 5, 30, "#d5b45f");
-  rect(ctx, 529, 371, 16, 21, "#e3c46f");
-  rect(ctx, 533, 375, 8, 13, "#8e743e");
-  drawClover(ctx, 537, 381, 0.52);
-
-  // Chest highlights
-  rect(ctx, 501, 363, 16, 2, "#9bc77b");
-  rect(ctx, 503, 390, 24, 2, "#75b77a");
-}
-
-function drawWallDecor(ctx) {
-  // Small framed picture
-  rect(ctx, 190, 58, 39, 49, "#d6b57b");
-  rect(ctx, 195, 63, 29, 39, "#e8dfc8");
-  rect(ctx, 199, 68, 21, 29, "#8fb7a0");
-  rect(ctx, 202, 75, 15, 15, "#f3e7c8");
-  rect(ctx, 206, 71, 7, 7, "#d8b46d");
-  rect(ctx, 209, 80, 3, 10, "#67936e");
-
-  // Garland across the wall
-  rect(ctx, 385, 47, 60, 3, "#477b58");
-  for (let i = 0; i < 5; i++) {
-    rect(ctx, 391 + i * 11, 48 + (i % 2) * 3, 4, 4, i % 2 ? "#d36c62" : "#e8c66d");
-  }
-}
-
-function drawCatPettingHand(ctx, cat, elapsed) {
+function drawCatPettingHand(ctx, cat, elapsed, hasHDSprite) {
   // A tiny hand rests on the crown of the cat's head during the pet reaction.
   // The hand is drawn after the cat so it visibly sits above the fur.
-  const x = snapPixel(cat.x);
+  const headOffset = hasHDSprite ? (cat.facing === 'right' ? 10 : cat.facing === 'left' ? -10 : 0) : 0;
+  const x = snapPixel(cat.x) + headOffset;
   const y = snapPixel(cat.y) - 24 + Math.sin(elapsed * 12) * 1;
   rect(ctx, x - 3, y - 5, 6, 3, "#5d9873"); // sweater cuff
   rect(ctx, x - 3, y - 3, 6, 3, "#f1c7a7"); // palm
@@ -440,13 +60,14 @@ export function drawRoom(ctx, game) {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-  drawChapterBackground(ctx, game);
+  drawDetailedRoom(ctx, game);
 
   // Top-down depth sorting: whichever character has the higher ground
   // anchor (larger Y) is closer to the bottom of the room and is drawn last.
   // This prevents the cat from covering Pixels' face when the cat is behind her.
   const drawPlayerSprite = () => {
     if (!game?.player) return;
+    if(drawHDActor(ctx,game.characterArt?.pixels,game.player,elapsed))return;
     drawPixelsCharacter(
       ctx,
       game.player.x,
@@ -459,8 +80,11 @@ export function drawRoom(ctx, game) {
     );
   };
 
+  let hasHDCat = false;
   const drawCatSprite = () => {
     if (!game?.cat) return;
+    hasHDCat = drawHDCalico(ctx, game.characterArt?.calico, game.cat, elapsed);
+    if (hasHDCat) return;
     drawCalicoCat(
       ctx,
       game.cat.x,
@@ -474,36 +98,36 @@ export function drawRoom(ctx, game) {
     );
   };
 
-  if (game?.player && game?.cat) {
-    if (game.cat.y < game.player.y) {
-      // Cat is farther back in the room: draw it first, behind Pixels.
-      drawCatSprite();
-      drawPlayerSprite();
-    } else {
-      // Cat is closer to the bottom of the room: draw it in front of Pixels.
-      drawPlayerSprite();
-      drawCatSprite();
+  const npc=NPCS[game.chapter || 0];
+  const player=game.player;
+  const dx=(player?.x ?? npc.x)-npc.x,dy=(player?.y ?? npc.y+1)-npc.y;
+  const npcFacing=Math.hypot(dx,dy)<100
+    ? Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')
+    : 'down';
+  const drawNpc=()=>{
+    if(!drawHDActor(ctx,game.characterArt?.[npc.id],{...npc,facing:npcFacing},elapsed)){
+      drawPixelsCharacter(ctx,npc.x,npc.y,npcFacing,elapsed);
     }
-  } else {
-    drawPlayerSprite();
-    drawCatSprite();
-  }
+  };
+  const actors=[{y:npc.y,draw:drawNpc}];
+  if(game.player)actors.push({y:game.player.y,draw:drawPlayerSprite});
+  if(game.cat)actors.push({y:game.cat.y,draw:drawCatSprite});
+  actors.sort((a,b)=>a.y-b.y).forEach(actor=>actor.draw());
+
+  // Small talk marker above the guide; the existing interaction button names the NPC.
+  const bx=npc.x-9,by=npc.y-72;
+  rect(ctx,bx,by,18,12,'#29483b');
+  rect(ctx,bx+2,by+2,14,8,'#fff2d2');
+  rect(ctx,bx+7,by+10,4,4,'#29483b');
+  for(let i=0;i<3;i++)rect(ctx,bx+4+i*4,by+5,2,2,'#487353');
 
   // Petting hand and hearts are foreground effects, so keep them visible
   // regardless of the depth order of the two sprites.
   if (game?.cat && (game.cat.petTimer || 0) > 0) {
-    drawCatPettingHand(ctx, game.cat, elapsed);
+    drawCatPettingHand(ctx, game.cat, elapsed, hasHDCat);
     drawCatPettingHearts(ctx, game.cat, elapsed);
   }
 
-  // Interaction sparkle near the closest object
-  if (game?.nearby) {
-    const item = game.nearby;
-    const sparkleY = item.y - 20 + Math.sin(elapsed * 5) * 2;
-    rect(ctx, item.x - 2, sparkleY, 4, 4, "#fff0b4");
-    rect(ctx, item.x - 7, sparkleY + 2, 3, 2, "#fff0b4");
-    rect(ctx, item.x + 5, sparkleY + 2, 3, 2, "#fff0b4");
-  }
 }
 
 /* =========================================================
@@ -915,130 +539,6 @@ function drawCalicoCat(
 ========================================================= */
 
 
-// Additional rooms use the original art palette and furniture renderer.
-function moved(ctx, x, y, draw, sx = 1, sy = sx) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(sx, sy);
-  draw();
-  ctx.restore();
-}
-
-function light(ctx, x, y, radius, color) {
-  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  glow.addColorStop(0, color);
-  glow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
-}
-
-function star(ctx,x,y,lit,elapsed) {
-  if (lit) light(ctx,x,y,34,'rgba(255,222,124,.35)');
-  const color = lit ? '#f7d77b' : '#718285';
-  rect(ctx,x-2,y-12,4,24,color);
-  rect(ctx,x-12,y-2,24,4,color);
-  rect(ctx,x-6,y-6,12,12,color);
-  rect(ctx,x-2,y-2,4,4,lit ? '#fff9d8' : '#a1a8a7');
-  if (lit && Math.sin(elapsed*2)>0) rect(ctx,x+13,y-11,3,3,'#fff5c1');
-}
-
-function letter(ctx,x,y) {
-  rect(ctx,x+2,y+4,29,18,'#634a3e');
-  rect(ctx,x,y,29,18,'#f6e6be');
-  for(let i=0;i<12;i++) {
-    rect(ctx,x+i,y+i*.64,2,2,'#b49268');
-    rect(ctx,x+27-i,y+i*.64,2,2,'#b49268');
-  }
-  rect(ctx,x+12,y+7,5,5,'#a54d46');
-}
-
-function crystal(ctx,x,y) {
-  light(ctx,x,y,66,'rgba(83,220,144,.32)');
-  for(let i=0;i<3;i++){
-    const dx=(i-1)*23, h=34+(i===1?20:0);
-    ctx.fillStyle='#257d59';
-    ctx.beginPath();ctx.moveTo(x+dx-10,y);ctx.lineTo(x+dx-8,y-h+12);ctx.lineTo(x+dx,y-h);ctx.lineTo(x+dx+11,y-h+13);ctx.lineTo(x+dx+10,y);ctx.closePath();ctx.fill();
-    rect(ctx,x+dx-3,y-h+12,4,h-15,'#78e0a6');
-  }
-}
-
-function drawChapterBackground(ctx,game) {
-  const chapter=game.chapter || 0, elapsed=game.elapsed || 0;
-  drawFloor(ctx);
-  // Fine deterministic grain follows individual wooden floorboards.
-  for(let row=0;row<12;row++)for(let i=0;i<30;i++){
-    const x=36+(i*73+row*29)%565,y=56+row*33+(i*13)%23;
-    if(y<445)rect(ctx,x,y,9+i%17,1,i%3===0?'rgba(248,211,159,.23)':'rgba(85,45,29,.10)');
-  }
-  if (chapter===0) {
-    drawWindow(ctx,elapsed); drawWallDecor(ctx); drawFireplace(ctx,elapsed);
-    drawBookshelf(ctx); drawChristmasTree(ctx,elapsed); drawSofa(ctx);
-    drawRug(ctx); drawCoffeeTable(ctx); drawSideCabinet(ctx); drawTreasureChest(ctx,elapsed);
-    light(ctx,320,115,115,'rgba(255,167,60,.20)');
-    return;
-  }
-  if (chapter===1) {
-    moved(ctx,36,35,()=>drawRug(ctx),.78);
-    moved(ctx,-349,8,()=>drawBookshelf(ctx));
-    moved(ctx,-29,8,()=>drawBookshelf(ctx));
-    moved(ctx,-8,-24,()=>drawCoffeeTable(ctx));
-    moved(ctx,-6,29,()=>drawSideCabinet(ctx));
-    for(let i=0;i<3;i++) letter(ctx,115+i*27,119+i%2*7);
-    letter(ctx,305,237); light(ctx,320,250,105,'rgba(255,198,94,.18)');
-  } else if (chapter===2) {
-    moved(ctx,21,32,()=>drawRug(ctx),.88);
-    for(const x of [65,250,435]) moved(ctx,x-449,-2,()=>drawBookshelf(ctx));
-    moved(ctx,-8,-24,()=>drawCoffeeTable(ctx));
-    for(const x of [110,295,480]) {
-      rect(ctx,x,91,44,39,'#704a31');rect(ctx,x+4,95,36,31,'#e7d2a2');
-      rect(ctx,x+8,113,28,9,'#769575');star(ctx,x+22,105,true,elapsed);
-    }
-    moved(ctx,239,211,()=>letter(ctx,55,27));
-  } else if (chapter===3) {
-    rect(ctx,24,53,592,396,'rgba(18,42,56,.64)');
-    moved(ctx,205,-62,()=>drawChristmasTree(ctx,elapsed),1.05);
-    for(const [id,x,y] of [['star1',115,122],['star2',510,122],['star3',145,297]]) {
-      rect(ctx,x-18,y+14,36,13,'#654638');rect(ctx,x-14,y+10,28,5,'#a37a51');
-      star(ctx,x,y,game.stars?.includes(id),elapsed);
-    }
-    for(let i=0;i<8;i++) {
-      const x=52+i*76;
-      rect(ctx,x,62,10,4,'#bd9b63');light(ctx,x+5,66,48,'rgba(244,197,94,.16)');
-    }
-    for(let i=0;i<32;i++) rect(ctx,38+(i*97)%560,56+(i*63)%378,2,2,i%3===0?'#f6e5ba':'#96a9a9');
-  } else {
-    rect(ctx,24,53,592,396,'#263d3e');
-    for(let row=0;row<12;row++){
-      for(let col=0;col<10;col++){
-        const x=27+col*60+(row%2)*10,y=56+row*32;
-        rect(ctx,x,y,55,28,['#314749','#354c4c','#2c4145'][(col+row)%3]);
-      }
-    }
-    for(let i=0;i<180;i++){
-      const x=32+(i*137)%572,y=59+(i*53)%382;
-      rect(ctx,x,y,4+(i%8),1,i%2?'#3c5350':'#253b3f');
-    }
-    crystal(ctx,120,160);crystal(ctx,525,160);
-    light(ctx,320,205,170,'rgba(65,236,133,.29)');
-    moved(ctx,320-535*1.45,205-395*1.45,()=>drawTreasureChest(ctx,elapsed),1.45);
-  }
-  if(chapter<4) {
-    rect(ctx,282,451,76,9,'#d3b77d');
-    rect(ctx,300,440,40,3,'#b6d9a7');
-  }
-}
-
 export function drawTreasureCloseup(ctx) {
-  ctx.fillStyle='#122729';ctx.fillRect(0,0,640,480);
-  for(let row=0;row<10;row++)for(let col=0;col<9;col++){
-    const x=col*80-(row%2)*30,y=row*48;
-    rect(ctx,x,y,76,44,['#243d3c','#304847','#292f32'][(row+col)%3]);
-    rect(ctx,x+2,y+2,72,2,'#3c5150');
-  }
-  light(ctx,320,252,240,'rgba(68,231,139,.35)');
-  crystal(ctx,100,340);crystal(ctx,540,340);
-  rect(ctx,80,351,480,70,'#243635');rect(ctx,95,354,450,7,'#466459');
-  moved(ctx,320-535*3.8,270-390*3.8,()=>drawTreasureChest(ctx,0),3.8);
-  for(let i=0;i<28;i++){const x=110+(i*97)%420,y=80+(i*41)%270;rect(ctx,x,y,2+(i%3),2+(i%3),'#a0e3a6');}
-  light(ctx,328,285,110,'rgba(148,255,150,.18)');
+  drawDetailedTreasure(ctx);
 }

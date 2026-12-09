@@ -45,6 +45,11 @@ const videos = [
     title: "Mirai Mirai - 'อยู่คนเดียวดีแล้ว' (Choreography Practice Video)",
     thumbnail: "https://img.youtube.com/vi/UGqNOnn2IBU/hqdefault.jpg",
   },
+   {
+    id: "wHOw71mVz5A",
+    title: "Mirai Mirai - ‘Mirai Kirari’ (Choreography Practice Video)",
+    thumbnail: "https://img.youtube.com/vi/wHOw71mVz5A/hqdefault.jpg",
+  },
 ];
 
 /* =========================================================

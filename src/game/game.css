@@ -10,3 +10,63 @@
 .pgt-task{padding:12px 4px 4px}.pgt-task p{margin:4px 0;font-size:14px}.pgt-controls{display:flex;justify-content:space-between;align-items:center;gap:14px}.pgt-dpad{display:grid;grid-template-columns:repeat(3,46px);gap:5px;touch-action:none;user-select:none}.pgt-dpad button{padding:0;touch-action:none;font-size:17px}.pgt-interact{max-width:50%}.pgt-interact b{background:#ffffff30;padding:5px;border-radius:5px}.pgt-help{text-align:center;font-size:12px;margin:10px 0 0;color:#416454}
 .pgt-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#10251fcd;padding:14px;overscroll-behavior:contain}.pgt-dialog{width:min(100%,520px);max-height:90dvh;overflow:auto;background:var(--pgt-paper);color:#55432f;padding:clamp(16px,4vw,28px);border:2px solid #d9be8b;border-radius:14px;box-shadow:0 15px 60px #0005}.pgt-dialog h2{font-size:21px;margin:0 0 12px;color:#315b42}.pgt-dialog p{line-height:1.8;font-size:15px}.pgt-dialog button{display:block;width:100%;margin:9px 0 0}.pgt-letter{padding:16px;background:#fbf2df;border:1px solid #ead8b4;border-radius:8px}.pgt-letter h3{font-family:Georgia,serif;font-style:italic;margin:15px 0}.pgt-letter strong{color:#396444}.pgt-letter hr{border:0;border-top:1px solid #d7c5a2}.pgt-treasure{display:block;width:100%;max-height:40dvh;object-fit:contain;background:#122729;border-radius:9px;image-rendering:pixelated}.pgt-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;padding:0;list-style:none}.pgt-items li{border:1px solid #d9c7a4;border-radius:8px;padding:9px;font-size:13px;background:#fff}
 @media (max-width:480px){.pgt-stage:has(.pgt-cover){min-height:310px}.pgt-stage:has(.pgt-cover) canvas{height:310px;object-fit:contain}.pgt-intro{padding:10px}.pgt-intro button{font-size:13px;min-height:40px}.pgt-toolbar button{font-size:12px;padding:7px}.pgt-shell{border-radius:15px}.pgt-heading{margin-bottom:12px}}
+
+/* Original forest green and parchment RPG dialogue frame. */
+.pgt .pgt-rpg-dialogue{
+  position:absolute;z-index:4;left:12px;right:12px;bottom:12px;
+  display:grid;grid-template-columns:108px minmax(0,1fr);gap:9px;align-items:stretch;
+  padding:8px;border:3px solid #d1b577;border-radius:5px;
+  box-shadow:0 0 0 3px #23483d,0 5px 0 #122d25, inset 0 0 0 2px #6a9274;
+  color:#faefd7;background:#284c40;max-height:64%;overflow:auto;overscroll-behavior:contain;
+}
+.pgt .pgt-rpg-portrait{
+  position:relative;display:flex;align-items:flex-end;justify-content:center;align-self:start;
+  min-height:104px;padding-top:24px;background:#17382e;border:2px solid #759b7d;
+  box-shadow:inset 0 0 0 2px #122d25;
+}
+.pgt .pgt-rpg-speaker{
+  position:absolute;top:0;left:0;right:0;text-align:center;padding:4px 2px;
+  background:#f6e6bd;color:#31513f;font-weight:700;font-size:12px;overflow-wrap:anywhere;
+}
+.pgt .pgt-rpg-portrait img{width:100%;height:auto;max-width:96px;image-rendering:pixelated;display:block}
+.pgt .pgt-rpg-message{min-width:0;background:#fff5df;color:#3b4d3e;padding:10px 12px;border:2px solid #9db48b;box-shadow:inset 0 0 0 2px #e9d6ac}
+.pgt .pgt-rpg-message h2{margin:0 0 5px;color:#37634b;font-weight:700;font-size:clamp(12px,2vw,15px)}
+.pgt .pgt-rpg-message p{margin:0;font-size:clamp(13px,2vw,15px);line-height:1.65;overflow-wrap:anywhere}
+.pgt .pgt-rpg-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-top:8px}
+.pgt .pgt-rpg-actions button{min-height:36px;padding:6px 11px;font-size:12px;border:2px solid #8fa17d;border-radius:3px;background:#f9eed8;color:#345b43}
+.pgt .pgt-rpg-actions .pgt-rpg-next{background:#38694e;color:#fff;border-color:#294f3d}
+.pgt .pgt-rewards{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pgt .pgt-reward{display:flex;align-items:center;gap:9px;padding:5px 9px;background:#e5ead2;border:1px solid #8da57b;border-radius:4px;max-width:100%}
+.pgt .pgt-reward img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;background:#fcf1d5;border:1px solid #c4ad7d}
+.pgt .pgt-reward small,.pgt .pgt-reward strong{display:block;color:#31543f}
+.pgt .pgt-reward small{font-size:10px}.pgt .pgt-reward strong{font-size:12px;overflow-wrap:anywhere;font-weight:700}
+.pgt .pgt-items{grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px}
+.pgt .pgt-items li{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-height:102px;text-align:center;border:2px solid #b6a57b;background:#faf0d8;border-radius:5px;box-shadow:inset 0 0 0 2px #fff8e8}
+.pgt .pgt-items li img{width:54px;height:54px;object-fit:contain;image-rendering:pixelated;background:#e8e8cc;border:1px solid #c8bb91}
+.pgt .pgt-items li span{font-size:12px;line-height:1.4;color:#34503a}
+@media(max-width:600px){
+  .pgt .pgt-rpg-dialogue{position:relative;left:auto;right:auto;bottom:auto;max-height:none;overflow:visible;margin:5px;grid-template-columns:67px minmax(0,1fr);gap:5px;padding:5px;box-shadow:inset 0 0 0 1px #6a9274}
+  .pgt .pgt-rpg-portrait{min-height:80px;padding-top:20px}
+  .pgt .pgt-rpg-speaker{font-size:10px;padding:3px 1px}
+  .pgt .pgt-rpg-message{padding:8px}
+  .pgt .pgt-rpg-actions button{min-height:44px}
+  .pgt .pgt-rpg-actions button:not(.pgt-rpg-next){width:100%;text-align:left}
+  .pgt .pgt-reward img{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .pgt .pgt-reward{animation:pgt-reward-in .22s ease-out}
+  @keyframes pgt-reward-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+}
+
+/* Object inspection has its own full-width text frame; NPC dialogue keeps the portrait. */
+.pgt .pgt-rpg-dialogue--object{grid-template-columns:minmax(0,1fr)}
+.pgt .pgt-rpg-dialogue--object .pgt-rpg-message{padding:12px 15px}
+.pgt .pgt-rpg-dialogue--object .pgt-rpg-actions{margin-top:5px}
+@media(max-width:600px){.pgt .pgt-rpg-dialogue--object .pgt-rpg-message{padding:10px}}
+
+/* Storybook pixel palette: dark ink, pine, antique gold and parchment. */
+.pgt .pgt-stage{border-color:#263d39;box-shadow:0 0 0 2px #c6a86c,0 5px 0 #1e343a;}
+.pgt .pgt-rpg-dialogue{background:#24473f;border-color:#d9b568;box-shadow:0 0 0 3px #25323a,0 5px 0 #172d35,inset 0 0 0 2px #607b58}
+.pgt .pgt-rpg-message{border-color:#b7aa76;background:#fff1d4}
+.pgt .pgt-rpg-portrait{border-color:#bc9a62;background:#203b38}
+.pgt .pgt-items li img{border-color:#b69b62;background:#eee4c6}

@@ -3,6 +3,8 @@ import { CHAPTERS, ITEMS } from './chapters.js';
 import { initialStory, interact, loadStory, saveStory } from './story.js';
 import { useRoom } from './useRoom.js';
 import { useRoomMusic } from './useRoomMusic.js';
+import DialoguePanel from './DialoguePanel.jsx';
+import { ITEM_ICONS } from './itemIcons.js';
 import treasureImage from './assets/treasure.png';
 import './game.css';
 
@@ -30,11 +32,18 @@ export default function PixelsGame() {
   const [paused,setPaused]=useState(false);
   const [name,setName]=useState('Pixels');
   const chapter=CHAPTERS[story.chapter];
+  const isCutscene=!!(dialogue?.treasure||dialogue?.letter||dialogue?.ending);
+  const roomDialogue=dialogue&&!isCutscene;
   const music=useRoomMusic({chapter:story.chapter,active,paused});
   const commit=(next)=>{setStory(next);saveStory(next);setSaved(next);};
   function choose(id,answer) {
     const result=interact(story,id,answer);
-    if(result){commit(result.story);setDialogue(result.dialogue);rootRef.current?.focus();}
+    if(result){
+      const acquired=result.story.inventory.filter(id=>!story.inventory.includes(id));
+      commit(result.story);
+      setDialogue({...result.dialogue,acquired});
+      rootRef.current?.focus();
+    }
   }
   function close() {
     rootRef.current?.focus();
@@ -63,9 +72,9 @@ export default function PixelsGame() {
         <div><small>CHAPTER {String(story.chapter+1).padStart(2,'0')} / 05</small><strong>{chapter.title}</strong></div>
         <div className="pgt-toolbar">
           <button type="button" onClick={music.toggle} aria-pressed={music.enabled && !music.blocked} title={music.blocked?'แตะเพื่อลองเล่นเพลงอีกครั้ง':'เปิดหรือปิดเพลงประกอบ'}>
-            {music.enabled && !music.blocked ? '♫ ปิดเสียง' : '♪ เปิดเสียง'}
+            {music.enabled && !music.blocked ? '♫ เสียงเปิด' : '♪ เปิดเสียง'}
           </button>
-          {active&&<><button onClick={()=>setBag(v=>!v)}>กระเป๋า ({story.inventory.length})</button><button onClick={()=>setPaused(true)}>พัก</button></>}
+          {active&&<><button disabled={!!dialogue} onClick={()=>setBag(v=>!v)}>กระเป๋า ({story.inventory.length})</button><button disabled={!!dialogue} onClick={()=>setPaused(true)}>พัก</button></>}
         </div>
       </div>
       <div className="pgt-stage">
@@ -78,6 +87,7 @@ export default function PixelsGame() {
             {saved&&!saved.finished&&<button onClick={()=>begin(saved)}>เล่นต่อ Chapter {saved.chapter+1}</button>}
           </div>
         </div>}
+        {roomDialogue&&<DialoguePanel dialogue={dialogue} name={name} onClose={close} onChoice={choose}/>}
       </div>
       {active&&<>
         <div className="pgt-task"><small>{name} · ภารกิจ</small><p>{chapter.hint}</p></div>
@@ -93,14 +103,17 @@ export default function PixelsGame() {
         <p className="pgt-help">WASD / ลูกศร เพื่อเดิน · E เพื่อสำรวจ · ใช้ปุ่มบนจอเมื่อเล่นบนมือถือ</p>
       </>}
     </div>
-    {(dialogue||paused||bag)&&<div className="pgt-modal" role="dialog" aria-modal="true" aria-label={dialogue?.title||'เมนูเกม'}>
+    {(isCutscene||paused||bag)&&<div className="pgt-modal" role="dialog" aria-modal="true" aria-label={dialogue?.title||'เมนูเกม'}>
       <div className="pgt-dialog">
-        {dialogue?<><h2>{dialogue.title}</h2>
+        <button type="button" onClick={music.toggle} aria-pressed={music.enabled && !music.blocked} aria-label="เปิดหรือปิดเพลงประกอบ">
+          {music.enabled && !music.blocked ? '♫ ปิดเสียง' : '♪ เปิดเสียง'}
+        </button>
+        {isCutscene?<><h2>{dialogue.title}</h2>
           {dialogue.treasure&&<img className="pgt-treasure" src={treasureImage} alt="กล่องสมบัติสีเขียวเรืองแสง"/>}
           {dialogue.letter?<FinalLetter/>:<p>{dialogue.text}</p>}
           {dialogue.choices?.map(option=><button className="pgt-choice" key={option} onClick={()=>choose(dialogue.puzzle,option)}>{choiceLabel[option]||option}</button>)}
           {!dialogue.choices&&<button className="pgt-primary" onClick={close}>{dialogue.ending?'กลับสู่หน้าหลักเกม':'เข้าใจแล้ว'}</button>}
-        </>:bag?<><h2>Inventory</h2><ul className="pgt-items">{story.inventory.map(id=><li key={id}>{ITEMS[id]}</li>)}</ul>{!story.inventory.length&&<p>ยังไม่มีไอเท็ม</p>}<button className="pgt-primary" onClick={close}>ปิดกระเป๋า</button></>
+        </>:bag?<><h2>Inventory</h2><ul className="pgt-items">{story.inventory.map(id=><li key={id}><img src={ITEM_ICONS[id]} alt="" /><span>{ITEMS[id]}</span></li>)}</ul>{!story.inventory.length&&<p>ยังไม่มีไอเท็ม</p>}<button className="pgt-primary" onClick={close}>ปิดกระเป๋า</button></>
         :<><h2>พักการผจญภัย</h2><p>ความคืบหน้าถูกเก็บไว้ในเบราว์เซอร์นี้แล้ว</p><button className="pgt-primary" onClick={close}>เล่นต่อ</button><button onClick={()=>{setPaused(false);setActive(false);}}>กลับหน้าเริ่มเกม</button></>}
       </div>
     </div>}
