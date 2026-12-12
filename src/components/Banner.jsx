@@ -60,9 +60,9 @@ const Banner = () => {
         {/* ================= ANIMATED TEXT ================= */}
         <div
           className="
-            flex items-center gap-3
+            flex items-center gap-3 font-press
             font-bold text-black leading-none
-            text-3xl sm:text-5xl md:text-6xl
+            text-3xl sm:text-3xl md:text-4xl
           "
         >
           <span>Have A</span>
